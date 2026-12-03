@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer di studio</title>
+<style>
+  /* 1. COLORI (cambia questi 3 con la tua palette) */
+  :root {
+    --primario: #2f6f5e;
+    --secondario: #e07a3f;
+    --sfondo: #f6f3ee;
+    --testo: #1f2421;
+    --t-piccolo: 14px;
+  }
+  /* 2. BASE */
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: system-ui, sans-serif; color: var(--testo);
+    background: var(--sfondo); min-height: 100vh;
+    display: flex; transition: background .6s;
+  }
+  /* 3. COMPONENTI */
+  .contenitore {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 16px; width: 100%; max-width: 480px; margin: auto; padding: 24px;
+  }
+  .btn {
+    font: inherit; font-size: 18px; font-weight: 700; border: 0;
+    border-radius: 999px; padding: 14px 40px; cursor: pointer;
+  }
+  .btn-principale { background: var(--primario); color: #fff; }
+  .btn-principale:active { transform: scale(.97); }
+
+  /* 4. LA VOSTRA APP */
+  .centro { align-items: center; text-align: center; }
+  .tempo { font-size: 96px; font-variant-numeric: tabular-nums; }
+  .etichetta {
+    font-size: var(--t-piccolo); font-weight: 700;
+    color: var(--secondario); text-transform: uppercase; letter-spacing: 2px;
+  }
+  /* Bonus: stato "finito" */
+  body.finito { background: var(--secondario); }
+  body.finito .etichetta { color: #fff; }
+</style>
+</head>
+<body>
+<main class="contenitore centro">
+  <p id="fase" class="etichetta">Pronto?</p>
+  <h1 id="tempo" class="tempo">25:00</h1>
+  <p>25 minuti di studio, poi 5 di pausa.</p>
+  <button id="avvia" class="btn btn-principale">Avvia</button>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let secondi = 25 * 60;
+let timer = null;
+
+$('avvia').onclick = () => {
+  if (timer) {
+    clearInterval(timer); timer = null;
+    $('avvia').textContent = 'Riprendi';
+    $('fase').textContent = 'In pausa';
+    return;
+  }
+  // Bonus: dopo la fine, il bottone ricomincia da 25:00
+  if (secondi === 0) {
+    secondi = 25 * 60;
+    document.body.classList.remove('finito');
+  }
+  $('avvia').textContent = 'Pausa';
+  $('fase').textContent = 'Studio';
+  timer = setInterval(() => {
+    if (secondi > 0) secondi--;
+    const m = Math.floor(secondi / 60), s = secondi % 60;
+    $('tempo').textContent = m + ':' + String(s).padStart(2, '0');
+    // Bonus: arrivato a 0:00
+    if (secondi === 0) {
+      clearInterval(timer); timer = null;
+      document.body.classList.add('finito');
+      $('fase').textContent = 'Pausa!';
+      $('avvia').textContent = 'Ricomincia';
+    }
+  }, 1000);
+};
+</script>
+</body>
+</html>
